@@ -1,0 +1,210 @@
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-person-lines-fill me-2"></i>Mi Perfil</h2>
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <button class="nav-link" [class.active]="tabActiva === 'datos'" (click)="tabActiva = 'datos'">
+                <i class="bi bi-person-fill"></i> Datos personales
+            </button>
+        </li>
+
+        <li class="nav-item" *ngIf="usuario?.rol === 'Cliente'">
+            <button class="nav-link" [class.active]="tabActiva === 'pedidos'" (click)="tabActiva = 'pedidos'">
+                <i class="bi bi-clipboard-check-fill"></i> Mis pedidos
+            </button>
+        </li>
+
+        <li class="nav-item" *ngIf="usuario?.rol === 'Repartidor'">
+            <button class="nav-link" [class.active]="tabActiva === 'entregas'" (click)="tabActiva = 'entregas'">
+                <i class="bi bi-box-seam"></i> Entregas asignadas
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link" [class.active]="tabActiva === 'clave'" (click)="tabActiva = 'clave'">
+                <i class="bi bi-lock-fill"></i> Cambiar contraseña
+            </button>
+        </li>
+    </ul>
+
+    <!-- DATOS -->
+    <div *ngIf="tabActiva === 'datos'" class="card p-4 shadow-sm">
+        <h5>Actualizar datos</h5>
+        <form (ngSubmit)="guardarCambios()">
+            <div class="mb-3">
+                <label>Nombre</label>
+                <input type="text" [(ngModel)]="usuario.persona.nombre" name="nombre" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Apellido</label>
+                <input type="text" [(ngModel)]="usuario.persona.apellido" name="apellido" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Correo</label>
+                <input type="email" [(ngModel)]="usuario.correo" name="correo" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-success">Guardar cambios</button>
+        </form>
+    </div>
+
+    <!-- CAMBIO DE CLAVE -->
+    <div *ngIf="tabActiva === 'clave'" class="card p-4 shadow-sm">
+        <h5>Cambiar contraseña</h5>
+        <form (ngSubmit)="cambiarClave()">
+            <div class="mb-3">
+                <label>Contraseña actual</label>
+                <input type="password" [(ngModel)]="actualClave" name="actual" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Nueva contraseña</label>
+                <input type="password" [(ngModel)]="nuevaClave" name="nueva" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Confirmar nueva contraseña</label>
+                <input type="password" [(ngModel)]="confirmarClave" name="confirmar" class="form-control" required>
+            </div>
+            <button class="btn btn-warning"><i class="bi bi-key"></i> Cambiar contraseña</button>
+        </form>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div *ngIf="tabActiva === 'pedidos'" class="card p-4 shadow-sm">
+        <h5>Historial de pedidos</h5>
+        <!-- BUSCADOR Y FILTRO -->
+        <div class="d-flex justify-content-between mb-3">
+            <input type="text" class="form-control w-50 me-3" placeholder="Buscar por ID o fecha..."
+                [(ngModel)]="busquedaPedido" (input)="actualizarPedidos()" />
+            <select class="form-select w-auto" [(ngModel)]="filtroPago" (change)="actualizarPedidos()">
+                <option value="">Todos los pagos</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Anulado">Anulado</option>
+            </select>
+        </div>
+
+        <!-- TABLA -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th>ID Pedido</th>
+                        <th>Fecha</th>
+                        <th>Subtotal</th>
+                        <th>IGV</th>
+                        <th>Total</th>
+                        <th>Pago</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngIf="pedidosFiltrados.length === 0">
+                        <td colspan="7" class="text-muted">Sin resultados</td>
+                    </tr>
+                    <tr *ngFor="let p of pedidosFiltradosPaginados">
+                        <td>#{{ p.idPedido }}</td>
+                        <td>{{ p.fechaPedido | date:'shortDate' }}</td>
+                        <td>S/ {{ p.subtotal | number:'1.2-2' }}</td>
+                        <td>S/ {{ p.impuesto | number:'1.2-2' }}</td>
+                        <td><strong>S/ {{ p.montoTotal | number:'1.2-2' }}</strong></td>
+                        <td>
+                            <span class="badge" [ngClass]="getBadge(p.estadoPago)">
+                                {{ p.estadoPago }}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-outline-dark btn-sm me-2" (click)="abrirModalPago(p)">
+                                <i class="bi bi-credit-card"></i> Pago
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" (click)="abrirModalDetalle(p.idPedido)">
+                                <i class="bi bi-eye-fill"></i> Ver detalle
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+      
+        <nav *ngIf="totalPaginas > 1">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" *ngFor="let page of [].constructor(totalPaginas); let i = index"
+                    [class.active]="paginaActual === i + 1">
+                    <button class="page-link" (click)="cambiarPagina(i + 1)">
+                        {{ i + 1 }}
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <ng-template #sinPedidos>
+            <div class="alert alert-info">No tienes pedidos registrados aún.</div>
+        </ng-template>
+    </div>
+   
+    <div *ngIf="tabActiva === 'entregas' && usuario?.rol === 'Repartidor'" class="card p-4 shadow-sm">
+        <h5 class="mb-3">
+            <i class="bi bi-box-seam me-2 text-success"></i>Entregas asignadas
+        </h5>
+
+       
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <input type="text" class="form-control w-50 me-3" placeholder="Buscar por cliente..."
+                [(ngModel)]="buscadorCliente" (input)="filtrarEntregas()" />
+            <select class="form-select w-auto" [(ngModel)]="filtroEstado" (change)="filtrarEntregas()">
+                <option value="">Todos los estados</option>
+                <option value="1">Asignado</option>
+                <option value="2">En camino</option>
+                <option value="3">Entregado</option>
+                <option value="4">No entregado</option>
+            </select>
+        </div>
+
+    
+        <div class="table-responsive">
+            <table class="table table-striped text-center align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th># Pedido</th>
+                        <th>Cliente</th>
+                        <th>Dirección</th>
+                        <th>Fecha</th>
+                        <th>Estado Entrega</th>
+                        <th>Estado Pago</th>
+                        <th>Acciones</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngIf="entregasFiltradas.length === 0">
+                        <td colspan="8" class="text-muted">Sin resultados</td>
+                    </tr>
+                    <tr *ngFor="let entrega of entregasFiltradas">
+                        <td>{{ entrega.pedidoId }}</td>
+                        <td>{{ entrega.clienteNombre }}</td>
+                        <td>{{ entrega.direccionEntrega }}</td>
+                        <td>{{ entrega.fechaAsignacion | date:'short' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="getBadgeEntrega(entrega.estadoEntrega)">
+                                {{ estadoEntregaTexto(entrega.estadoEntrega) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="getBadgePago(entrega.estadoPago)">
+                                {{ entrega.estadoPago }}
+                            </span>
+                        </td>
+                        <td [innerHTML]="getBotonesAcciones(entrega)"></td>
+                        <td>
+                            <button class="btn btn-outline-secondary btn-sm" (click)="abrirDetalle(entrega)">
+                                <i class="bi bi-eye-fill"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div *ngIf="entregasFiltradas.length === 0" class="alert alert-info mt-3">
+            No hay entregas asignadas o que coincidan con los filtros.
+        </div>
+    </div>
+
+</div>

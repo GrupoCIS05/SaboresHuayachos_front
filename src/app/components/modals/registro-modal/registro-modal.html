@@ -1,0 +1,149 @@
+<div class="modal fade" id="modalRegistro" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+  aria-labelledby="modalRegistroLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg">
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i> Registrarme</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form (ngSubmit)="registrar()" class="p-4" #formRegistro="ngForm" novalidate>
+        <!-- DATOS PERSONALES -->
+        <!-- Nombre -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-person"></i> Nombre</label>
+          <input type="text" name="nombre" [(ngModel)]="cliente.nombre" class="form-control"
+            pattern="^[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+$" required #nombre="ngModel" />
+          <div *ngIf="nombre.invalid && (nombre.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            <div *ngIf="nombre.errors?.['required']">El nombre es obligatorio.</div>
+            <div *ngIf="nombre.errors?.['pattern']">Solo se permiten letras.</div>
+          </div>
+        </div>
+
+        <!-- Apellido -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-person"></i> Apellido</label>
+          <input type="text" name="apellido" [(ngModel)]="cliente.apellido" class="form-control"
+            pattern="^[A-Za-zÁÉÍÓÚáéíóúñÑ\s]+$" required #apellido="ngModel" />
+          <div *ngIf="apellido.invalid && (apellido.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            <div *ngIf="apellido.errors?.['required']">El apellido es obligatorio.</div>
+            <div *ngIf="apellido.errors?.['pattern']">Solo se permiten letras.</div>
+          </div>
+        </div>
+
+        <!-- Tipo Documento -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-card-text"></i> Tipo de documento</label>
+          <select name="tipoDocumento" [(ngModel)]="cliente.tipoDocumento" class="form-select" required
+            #tipoDocumento="ngModel">
+            <option value="">Seleccione tipo</option>
+            <option value="DNI">DNI</option>
+            <option value="CE">CE</option>
+            <option value="RUC">RUC</option>
+          </select>
+          <div *ngIf="tipoDocumento.invalid && (tipoDocumento.dirty || formRegistro.submitted)"
+            class="text-danger small mt-1">
+            Seleccione un tipo de documento.
+          </div>
+        </div>
+
+        <!-- Número Documento -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-123"></i> N.º Documento</label>
+          <input type="text" name="numeroDocumento" [(ngModel)]="cliente.numeroDocumento" class="form-control"
+            pattern="^[0-9]{8,12}$" required #numeroDocumento="ngModel" />
+          <div *ngIf="numeroDocumento.invalid && (numeroDocumento.dirty || formRegistro.submitted)"
+            class="text-danger small mt-1">
+            <div *ngIf="numeroDocumento.errors?.['required']">El número de documento es obligatorio.</div>
+            <div *ngIf="numeroDocumento.errors?.['pattern']">Debe contener solo números (8 a 12 dígitos).</div>
+          </div>
+        </div>
+
+        <!-- Correo -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-envelope"></i> Correo electrónico</label>
+          <input type="email" name="correo" [(ngModel)]="cliente.correo" class="form-control"
+            required email #correo="ngModel" />
+          <div *ngIf="correo.invalid && (correo.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            <div *ngIf="correo.errors?.['required']">El correo es obligatorio.</div>
+            <div *ngIf="correo.errors?.['email']">Ingrese un correo válido.</div>
+          </div>
+        </div>
+
+        <!-- Dirección -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-geo-alt"></i> Dirección</label>
+          <input type="text" name="direccion" [(ngModel)]="cliente.direccion" class="form-control" required
+            #direccion="ngModel" />
+          <div *ngIf="direccion.invalid && (direccion.dirty || formRegistro.submitted)"
+            class="text-danger small mt-1">
+            Ingrese una dirección válida.
+          </div>
+        </div>
+
+        <!-- Teléfono -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-phone"></i> Teléfono</label>
+          <input type="text" name="telefono" [(ngModel)]="cliente.telefono" class="form-control"
+            pattern="^[0-9]{6,15}$" required #telefono="ngModel" />
+          <div *ngIf="telefono.invalid && (telefono.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            <div *ngIf="telefono.errors?.['required']">El teléfono es obligatorio.</div>
+            <div *ngIf="telefono.errors?.['pattern']">Debe contener solo números (6 a 15 dígitos).</div>
+          </div>
+        </div>
+
+        <!-- UBICACIÓN -->
+        <!-- Provincia -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-geo-fill"></i> Provincia</label>
+          <select name="provincia_id" class="form-select" [(ngModel)]="cliente.provinciaId"
+            (change)="cargarZonasPorProvincia()" required #provincia="ngModel">
+            <option value="">Seleccione una provincia</option>
+            <option *ngFor="let p of provincias" [value]="p.idProvincia">
+              {{ p.nombre }}
+            </option>
+          </select>
+          <div *ngIf="provincia.invalid && (provincia.dirty || formRegistro.submitted)"
+            class="text-danger small mt-1">Seleccione una provincia.</div>
+        </div>
+
+        <!-- Zona -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-geo-alt-fill"></i> Zona de reparto</label>
+          <select name="zona_id" class="form-select" [(ngModel)]="cliente.zonaId" (change)="cargarSucursalesPorZona()"
+            [disabled]="!zonas.length" required #zona="ngModel">
+            <option value="">Seleccione una zona</option>
+            <option *ngFor="let z of zonas" [value]="z.idZonasReparto">
+              {{ z.nombre }}
+            </option>
+          </select>
+          <div *ngIf="zona.invalid && (zona.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            Seleccione una zona de reparto.
+          </div>
+        </div>
+
+        <!-- Sucursal -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold"><i class="bi bi-building"></i> Sucursal</label>
+          <select name="sucursal_id" class="form-select" [(ngModel)]="cliente.sucursalId"
+            [disabled]="!sucursales.length" required #sucursal="ngModel">
+            <option value="">Seleccione una sucursal</option>
+            <option *ngFor="let s of sucursales" [value]="s.idSucursal">
+              {{ s.direccion }}
+            </option>
+          </select>
+          <div *ngIf="sucursal.invalid && (sucursal.dirty || formRegistro.submitted)" class="text-danger small mt-1">
+            Seleccione una sucursal.
+          </div>
+        </div>
+
+        <!-- Botón -->
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success" [disabled]="formRegistro.invalid">
+            Registrarme
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

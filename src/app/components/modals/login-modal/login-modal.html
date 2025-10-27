@@ -1,0 +1,41 @@
+<div class="modal fade" id="modalLogin" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg">
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-box-arrow-in-right me-2"></i> Iniciar sesión</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form (ngSubmit)="login()" class="p-4">
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <div class="form-floating flex-grow-1">
+            <input type="email" [(ngModel)]="correo" name="correo" class="form-control" placeholder="Correo" required>
+            <label>Correo electrónico</label>
+          </div>
+        </div>
+
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <div class="form-floating flex-grow-1">
+            <input type="password" [(ngModel)]="contrasena" name="contrasena" class="form-control pe-5" placeholder="Contraseña" required>
+            <label>Contraseña</label>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <a href="#" class="text-decoration-none small text-muted"
+             data-bs-target="#modalRecuperar" data-bs-toggle="modal" data-bs-dismiss="modal">
+             Olvidé mi contraseña
+          </a>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger small">{{ error }}</div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-success">Iniciar sesión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

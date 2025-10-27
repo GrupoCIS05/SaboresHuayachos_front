@@ -1,0 +1,7 @@
+table img {
+  border-radius: 6px;
+}
+
+.table td, .table th {
+  vertical-align: middle;
+}

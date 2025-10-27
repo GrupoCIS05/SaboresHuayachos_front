@@ -1,0 +1,105 @@
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  aria-labelledby="detallePedidoLabel"
+  aria-modal="true"
+  role="dialog"
+  *ngIf="detalle"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header bg-success text-white rounded-top-4">
+        <h5 class="modal-title">
+          <i class="bi bi-receipt me-2"></i> Detalle del Pedido #{{ detalle.idPedido }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="detalle = null"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row mb-3">
+          <!-- CLIENTE -->
+          <div class="col-md-6">
+            <h6><i class="bi bi-person-fill"></i> Cliente</h6>
+            <p><b>Nombre:</b> {{ detalle.cliente?.nombre }} {{ detalle.cliente?.apellido }}</p>
+            <p><b>Teléfono:</b> {{ detalle.cliente?.telefono }}</p>
+            <p><b>Dirección:</b> {{ detalle.direccionEntrega }}</p>
+          </div>
+
+          <!-- REPARTIDOR -->
+          <div class="col-md-6">
+            <h6><i class="bi bi-truck"></i> Repartidor</h6>
+            <ng-container *ngIf="detalle.repartidor; else noRepartidor">
+              <p><b>Nombre:</b> {{ detalle.repartidor?.nombre }} {{ detalle.repartidor?.apellido }}</p>
+              <p><b>Teléfono:</b> {{ detalle.repartidor?.telefono }}</p>
+            </ng-container>
+            <ng-template #noRepartidor>
+              <p class="text-muted">No asignado</p>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <h6><i class="bi bi-box-seam"></i> Productos</h6>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Descuento</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of detalle.productos">
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.cantidad }}</td>
+                <td>S/ {{ p.precioUnitario | number:'1.2-2' }}</td>
+                <td *ngIf="p.descuentoItem > 0"> {{ p.descuentoItem }}% </td>
+                <td *ngIf="p.descuentoItem <= 0">No aplica</td>
+                <td>S/ {{ p.subtotalItem | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row mt-3">
+          <!-- HISTORIAL -->
+          <div class="col-md-6">
+            <h6><i class="bi bi-clock-history"></i> Historial de Estado</h6>
+            <ul class="list-group">
+              <li
+                *ngFor="let h of detalle.historial"
+                class="list-group-item d-flex justify-content-between align-items-center"
+              >
+                {{ h.estado }}
+                <span class="badge bg-secondary">
+                  {{ h.fechaEstado | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- RESUMEN -->
+          <div class="col-md-6 text-end">
+            <h6 class="mb-3"><i class="bi bi-receipt-cutoff"></i> Resumen</h6>
+            <p><strong>Subtotal:</strong> S/ {{ detalle.subtotal | number:'1.2-2' }}</p>
+            <p><strong>Impuesto:</strong> S/ {{ detalle.impuesto | number:'1.2-2' }}</p>
+            <p>
+              <strong>Total:</strong>
+              <span class="fw-bold text-success">S/ {{ detalle.montoTotal | number:'1.2-2' }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light rounded-bottom-4">
+        <button class="btn btn-secondary rounded-pill" (click)="detalle = null">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,35 @@
+<div class="modal fade" id="modalRecuperar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg">
+      <div class="modal-header bg-warning text-dark rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-shield-lock-fill me-2"></i> Recuperar contraseña</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form (ngSubmit)="enviarCodigo()" class="p-4">
+        <p class="small mb-3">Ingresa tu correo electrónico registrado.</p>
+
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <div class="form-floating flex-grow-1">
+            <input type="email" [(ngModel)]="correo" name="correo" class="form-control" placeholder="Correo" required>
+            <label>Correo electrónico</label>
+          </div>
+        </div>
+
+        <div *ngIf="mensaje" class="alert alert-success small">{{ mensaje }}</div>
+        <div *ngIf="error" class="alert alert-danger small">{{ error }}</div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-warning">Enviar código</button>
+        </div>
+
+        <div class="text-center mt-3">
+          <button type="button" class="btn btn-link text-success" data-bs-toggle="modal" data-bs-target="#modalLogin" data-bs-dismiss="modal">
+            Volver a iniciar sesión
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

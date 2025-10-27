@@ -1,0 +1,92 @@
+<div class="container mt-5 pt-4">
+  <h3><i class="bi bi-cart4 me-2"></i>Carrito de Compras</h3>
+
+  <div *ngIf="carrito.length > 0; else vacio">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle text-center">
+        <thead class="table-success">
+          <tr>
+            <th>Imagen</th>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of carrito">
+            <td>
+              <img [src]="'assets/img/' + item.producto.imagenUrl" alt="Producto"
+                style="width: 80px; border-radius: 8px;">
+            </td>
+            <td>{{ item.producto.nombre }}</td>
+            <td>
+              <ng-container *ngIf="item.producto.descuento && item.producto.descuento > 0; else sinDescuento">
+                <span class="text-muted text-decoration-line-through">
+                  S/ {{ item.producto.precioUnitario | number: '1.2-2' }}
+                </span><br>
+                <span class="text-danger fw-bold">
+                  S/ {{ (item.producto.precioUnitario * (1 - item.producto.descuento / 100)) | number: '1.2-2' }}
+                </span><br>
+                <span class="badge bg-success">{{ item.producto.descuento }}% DCTO</span>
+              </ng-container>
+              <ng-template #sinDescuento>
+                S/ {{ item.producto.precioUnitario | number: '1.2-2' }}
+              </ng-template>
+            </td>
+            <td>
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="cambiarCantidad(item.producto.idProducto, 'restar')">−</button>
+                <strong>{{ item.cantidad }}</strong>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="cambiarCantidad(item.producto.idProducto, 'sumar')">+</button>
+              </div>
+            </td>
+            <td>
+              <strong>
+                S/ {{
+                item.cantidad *
+                (item.producto.precioUnitario * (1 - (item.producto.descuento || 0) / 100))
+                | number: '1.2-2'
+                }}
+              </strong>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-danger" (click)="eliminar(item.producto.idProducto)">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button class="btn btn-outline-success" (click)="irAProductos()">
+        <i class="bi bi-arrow-left me-1"></i> Seguir comprando
+      </button>
+
+
+      <div class="text-end">
+        <h5>Total: <strong>S/ {{ total | number: '1.2-2' }}</strong></h5>
+        <div class="d-flex justify-content-end gap-2">
+          <button class="btn btn-outline-danger" (click)="vaciar()">
+            <i class="bi bi-x-circle me-1"></i> Vaciar carrito
+          </button>
+          <button class="btn btn-success" (click)="finalizarCompra()">
+            <i class="bi bi-bag-check-fill me-1"></i> Finalizar compra
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #vacio>
+    <div class="alert alert-info mt-3">Tu carrito está vacío.</div>
+     <button class="btn btn-outline-success" (click)="irAProductos()">
+        <i class="bi bi-arrow-left me-1"></i> Seguir comprando
+      </button>
+  </ng-template>
+</div>

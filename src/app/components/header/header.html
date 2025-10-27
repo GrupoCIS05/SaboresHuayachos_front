@@ -1,0 +1,133 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top shadow">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" routerLink="/">
+      <img src="/assets/img/huayachos.png" alt="Sabores Los Huayachos Logo" width="40" class="me-2">
+      Sabores Los Huayachos
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+      aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+      <!-- Menú principal -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" routerLink="/" routerLinkActive="active">
+            <i class="bi bi-house-door-fill me-1"></i>Inicio
+          </a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/nosotros" routerLinkActive="active">
+            <i class="bi bi-people-fill me-1"></i>Nosotros
+          </a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/productos" routerLinkActive="active">
+            <i class="bi bi-basket2-fill me-1"></i>Productos
+          </a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/blog" routerLinkActive="active">
+            <i class="bi bi-journal-richtext me-1"></i>Blog
+          </a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/contacto" routerLinkActive="active">
+            <i class="bi bi-envelope-fill me-1"></i>Contacto
+          </a></li>
+      </ul>
+
+      <!-- Sección derecha -->
+      <ul class="navbar-nav mb-2 mb-lg-0 align-items-center">
+        <!-- Carrito -->
+        <li class="nav-item me-3 position-relative">
+          <a class="nav-link d-flex align-items-center justify-content-center position-relative" routerLink="/carrito"
+            aria-label="Ver carrito de compras">
+            <i class="bi bi-cart3 fs-5"></i>
+
+            <!-- Badge dinámico -->
+            <span *ngIf="carritoCantidad > 0"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="
+        font-size: 0.7rem;
+        min-width: 1.2rem;
+        height: 1.2rem;
+        line-height: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      ">
+              {{ carritoCantidad }}
+              <span class="visually-hidden">productos en el carrito</span>
+            </span>
+          </a>
+        </li>
+
+
+        <!-- Cuenta de usuario -->
+        <li *ngIf="usuario; else sinUsuario" class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="perfilDropdown" role="button" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            <i class="bi bi-person-circle fs-5"></i>
+            <span class="ms-1">{{ usuario.persona?.nombre }} {{ usuario.persona?.apellido }}</span>
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li>
+              <a class="dropdown-item" [routerLink]="['/perfil']" [queryParams]="{ tab: 'datos' }">
+                <i class="bi bi-person-lines-fill me-2"></i>Mi perfil
+              </a>
+            </li>
+
+            <li *ngIf="usuario.rol === 'Cliente'">
+              <a class="dropdown-item" [routerLink]="['/perfil']" [queryParams]="{ tab: 'pedidos' }">
+                <i class="bi bi-clipboard2-check-fill me-2"></i>Mis pedidos
+              </a>
+            </li>
+
+            <li *ngIf="usuario.rol === 'Administrador' || usuario.rol === 'Empleado'">
+              <a class="dropdown-item" routerLink="/dashboard">
+                <i class="bi bi-speedometer2 me-2"></i>Panel Administración
+              </a>
+            </li>
+
+            <li *ngIf="usuario.rol === 'Repartidor'">
+              <a class="dropdown-item" [routerLink]="['/perfil']" [queryParams]="{ tab: 'entregas' }">
+                <i class="bi bi-box-seam me-2"></i>Entregas
+              </a>
+            </li>
+
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+
+            <li>
+              <a class="dropdown-item text-danger" (click)="cerrarSesion()">
+                <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Sin usuario -->
+        <ng-template #sinUsuario>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="cuentaDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <i class="bi bi-person-circle fs-5"></i> Mi cuenta
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li>
+                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalLogin">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalRegistro">
+                  <i class="bi bi-pencil-fill me-2"></i>Registrarme
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ng-template>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<app-login-modal></app-login-modal>
+<app-registro-modal></app-registro-modal>
+<app-recuperar-modal></app-recuperar-modal>
+<app-nueva-contrasena-modal></app-nueva-contrasena-modal>

@@ -1,0 +1,31 @@
+<div class="modal fade" id="modalNuevaContrasena" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg border-0">
+      <div class="modal-header bg-info text-white rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-lock-fill me-2"></i> Actualizar Contraseña</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form (ngSubmit)="actualizarContrasena()" class="p-4">
+        <p class="small">Por seguridad, debes actualizar tu contraseña antes de continuar.</p>
+
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" [(ngModel)]="nuevaClave" name="nuevaClave" class="form-control" placeholder="Nueva contraseña" required>
+        </div>
+
+        <div class="input-group mb-3">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" [(ngModel)]="confirmarClave" name="confirmarClave" class="form-control" placeholder="Confirmar contraseña" required>
+        </div>
+
+        <div *ngIf="mensaje" class="alert alert-success small">{{ mensaje }}</div>
+        <div *ngIf="error" class="alert alert-danger small">{{ error }}</div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-info text-white">Guardar nueva contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

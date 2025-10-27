@@ -1,0 +1,17 @@
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.img-producto {
+  object-fit: cover;
+  height: 250px;
+}
+
+.page-link {
+  cursor: pointer;
+}

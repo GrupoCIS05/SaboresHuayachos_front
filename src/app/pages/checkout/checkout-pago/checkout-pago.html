@@ -1,0 +1,66 @@
+<section class="container py-5">
+  <a routerLink="/checkout/revision" class="btn btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left me-1"></i> Volver al detalle del pedido
+  </a>
+
+  <h2 class="mb-4 text-success">
+    <i class="bi bi-credit-card me-2"></i> Método de Pago
+  </h2>
+
+  <div class="card p-4 shadow-sm">
+    <p class="fs-5 mb-4">
+      Total a pagar:
+      <strong class="text-success">S/ {{ totalPedido | number: '1.2-2' }}</strong>
+    </p>
+
+    <form (ngSubmit)="confirmarPedido()">
+      <div class="mb-4">
+        <label class="form-label fw-semibold"
+          >Tipo de comprobante <span class="text-danger">*</span></label
+        >
+        <select class="form-select" [(ngModel)]="tipoComprobante" name="tipoComprobante" required>
+          <option value="">Seleccione...</option>
+          <option value="Boleta">Boleta</option>
+          <option value="Factura">Factura</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-4" *ngFor="let metodo of metodosPago">
+          <div class="border p-3 rounded shadow-sm">
+            <label class="form-label">
+              {{ metodo.nombre }} <span class="text-muted">({{ metodo.descripcion }})</span>
+            </label>
+
+            <div class="input-group mb-2">
+              <span class="input-group-text">S/</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-control"
+                [(ngModel)]="pagos[metodo.idMetodoPago]"
+                name="pago{{ metodo.idMetodoPago }}"
+                placeholder="0.00"
+              />
+            </div>
+
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="referencias[metodo.idMetodoPago]"
+              name="ref{{ metodo.idMetodoPago }}"
+              placeholder="Referencia o número de operación (opcional)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle-fill me-1"></i> Confirmar pedido
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

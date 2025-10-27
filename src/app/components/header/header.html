@@ -11,7 +11,7 @@
     </button>
 
     <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
-      <!-- Menú principal -->
+
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item"><a class="nav-link" routerLink="/" routerLinkActive="active">
             <i class="bi bi-house-door-fill me-1"></i>Inicio
@@ -30,15 +30,15 @@
           </a></li>
       </ul>
 
-      <!-- Sección derecha -->
+
       <ul class="navbar-nav mb-2 mb-lg-0 align-items-center">
-        <!-- Carrito -->
+
         <li class="nav-item me-3 position-relative">
           <a class="nav-link d-flex align-items-center justify-content-center position-relative" routerLink="/carrito"
             aria-label="Ver carrito de compras">
             <i class="bi bi-cart3 fs-5"></i>
 
-            <!-- Badge dinámico -->
+
             <span *ngIf="carritoCantidad > 0"
               class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="
         font-size: 0.7rem;

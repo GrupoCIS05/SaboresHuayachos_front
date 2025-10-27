@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth/auth';
-import { ComprobanteModalComponent } from '../../components/modals/comprobante-modal/comprobante-modal';
-
 import Swal from 'sweetalert2';
 
 @Component({
@@ -20,7 +18,7 @@ export class PerfilComponent implements OnInit {
   entregas: any[] = [];
   entregasFiltradas: any[] = [];
 
-  tabActiva: string = 'datos';
+  tabActiva: string = 'datos'; 
   buscadorCliente: string = '';
   filtroEstado: string = '';
 
@@ -38,14 +36,17 @@ export class PerfilComponent implements OnInit {
     const user = localStorage.getItem('usuario');
     if (user) this.usuario = JSON.parse(user);
 
+
     this.route.queryParams.subscribe((params) => {
       if (params['tab']) {
         this.tabActiva = params['tab'];
       }
 
+
       this.cargarDatosPorTab();
     });
   }
+
 
   guardarCambios(): void {
     this.authService.actualizarUsuario(this.usuario.personaId, this.usuario).subscribe({
@@ -53,6 +54,7 @@ export class PerfilComponent implements OnInit {
       error: () => Swal.fire('Error', 'No se pudo actualizar los datos', 'error'),
     });
   }
+
 
   cambiarClave(): void {
     if (this.nuevaClave !== this.confirmarClave) {
@@ -121,6 +123,7 @@ export class PerfilComponent implements OnInit {
     }
   }
 
+
   cambiarTab(tab: string): void {
     this.tabActiva = tab;
     this.router.navigate([], {
@@ -131,6 +134,7 @@ export class PerfilComponent implements OnInit {
 
     this.cargarDatosPorTab();
   }
+
 
   getBadgeEntrega(estado: number): string {
     switch (estado) {
@@ -160,6 +164,7 @@ export class PerfilComponent implements OnInit {
     }
   }
 
+
   getBotonesAcciones(entrega: any): string {
     const id = entrega.pedidoId;
     switch (entrega.estadoEntrega) {
@@ -180,6 +185,7 @@ export class PerfilComponent implements OnInit {
     }
   }
 
+
   cambiarEstado(pedidoId: number, nuevoEstado: number) {
     this.authService.cambiarEstadoEntrega(pedidoId, nuevoEstado).subscribe({
       next: () => {
@@ -189,6 +195,7 @@ export class PerfilComponent implements OnInit {
       error: () => Swal.fire('Error', 'No se pudo actualizar el estado', 'error'),
     });
   }
+
 
   abrirDetalle(entrega: any) {
     Swal.fire({
@@ -226,6 +233,7 @@ export class PerfilComponent implements OnInit {
   pedidosFiltradosPaginados: any[] = [];
   totalPaginas: number = 0;
 
+
   filtrarPedidos(): any[] {
     const texto = this.busquedaPedido.toLowerCase();
     const estado = this.filtroPago.toLowerCase();
@@ -244,6 +252,7 @@ export class PerfilComponent implements OnInit {
     this.totalPaginas = Math.ceil(this.pedidosFiltrados.length / this.filasPorPagina);
     this.cambiarPagina(1);
   }
+
 
   cambiarPagina(pagina: number): void {
     this.paginaActual = pagina;
@@ -265,32 +274,26 @@ export class PerfilComponent implements OnInit {
     }
   }
 
-  abrirModalDetalle(pedidoId: number): void {
-    const modal = document.createElement('div');
-    const comp = document.createElement('app-detalle-pedido-modal');
-    comp.setAttribute('pedidoId', pedidoId.toString());
-    modal.appendChild(comp);
-    document.body.appendChild(modal);
-  }
+ abrirModalDetalle(pedidoId: number): void {
+  const modal = document.createElement('div');
+  const comp = document.createElement('app-detalle-pedido-modal');
+  comp.setAttribute('pedidoId', pedidoId.toString());
+  modal.appendChild(comp);
+  document.body.appendChild(modal);
+}
+
 
   abrirModalPago(pedido: any): void {
-    // Crear dinámicamente el modal
-    const modalContainer = document.createElement('div');
-    modalContainer.classList.add('modal-backdrop-custom');
-    modalContainer.style.backgroundColor = 'rgba(0,0,0,0.4)';
-    modalContainer.style.zIndex = '1050';
-
-    const modalElement = document.createElement('app-comprobante-modal');
-    modalElement.setAttribute('pedidoId', pedido.idPedido.toString());
-    modalContainer.appendChild(modalElement);
-
-    document.body.appendChild(modalContainer);
-
-    // Cierre del modal al hacer clic en el fondo
-    modalContainer.addEventListener('click', (e) => {
-      if (e.target === modalContainer) {
-        modalContainer.remove();
-      }
+    Swal.fire({
+      title: `Pago del Pedido #${pedido.idPedido}`,
+      html: `
+      <p>Monto total: <strong>S/ ${pedido.montoTotal.toFixed(2)}</strong></p>
+      <p>Seleccione el método de pago:</p>
+      <button class="btn btn-outline-success m-1">Tarjeta</button>
+      <button class="btn btn-outline-primary m-1">Yape / Plin</button>
+      <button class="btn btn-outline-secondary m-1">Efectivo</button>
+    `,
+      showConfirmButton: false,
     });
   }
 }

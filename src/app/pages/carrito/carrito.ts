@@ -14,34 +14,30 @@ export class CarritoComponent implements OnInit {
   carrito: { producto: Producto; cantidad: number }[] = [];
   total = 0;
 
- constructor(private carritoService: CarritoService, private router: Router) {}
-
-irAProductos(): void {
-  this.router.navigate(['/productos']);
-}
+  constructor(private carritoService: CarritoService, private router: Router) {}
 
   ngOnInit(): void {
     this.cargarCarrito();
   }
 
-  /**  Cargar los productos del carrito */
+
   cargarCarrito(): void {
     this.carrito = this.carritoService.obtenerCarrito();
     this.actualizarTotal();
   }
 
-  /**  Calcular total general */
+ 
   actualizarTotal(): void {
     this.total = this.carritoService.obtenerTotal();
   }
 
-  /** Cambiar cantidad */
+
   cambiarCantidad(id: number, op: 'sumar' | 'restar'): void {
     this.carritoService.cambiarCantidad(id, op);
     this.cargarCarrito();
   }
 
-  /**  Eliminar producto del carrito */
+
   eliminar(id: number): void {
     Swal.fire({
       title: '¿Eliminar producto?',
@@ -59,7 +55,7 @@ irAProductos(): void {
     });
   }
 
-  /**  Vaciar carrito completo */
+
   vaciar(): void {
     if (this.carrito.length === 0) {
       Swal.fire('Tu carrito ya está vacío', '', 'info');
@@ -82,34 +78,59 @@ irAProductos(): void {
     });
   }
 
-  /**  Finalizar compra */
+
+  irAProductos(): void {
+    this.router.navigate(['/productos']);
+  }
+
+ 
   finalizarCompra(): void {
     if (this.carrito.length === 0) {
       Swal.fire('Tu carrito está vacío', 'Agrega productos antes de continuar.', 'info');
       return;
     }
 
+    const usuario = localStorage.getItem('usuario');
+
+    
+    if (!usuario) {
+      Swal.fire({
+        title: 'Inicia sesión',
+        text: 'Debes iniciar sesión para continuar con tu compra.',
+        icon: 'info',
+        showCancelButton: true,
+        confirmButtonText: 'Iniciar sesión',
+        cancelButtonText: 'Cancelar'
+      }).then(result => {
+        if (result.isConfirmed) {
+          this.router.navigate(['/login']); 
+        }
+      });
+      return;
+    }
+
+   
+    localStorage.setItem('carrito', JSON.stringify(
+      this.carrito.map(item => ({
+        idProducto: item.producto.idProducto,
+        nombre: item.producto.nombre,
+        precio: item.producto.precioUnitario,
+        descuento: item.producto.descuento || 0,
+        cantidad: item.cantidad,
+        imagen: item.producto.imagenUrl
+      }))
+    ));
+
     Swal.fire({
-      title: '¿Finalizar compra?',
-      text: 'Se procederá a registrar el pedido en el sistema.',
       icon: 'question',
+      title: '¿Deseas continuar?',
+      text: 'Procederás con los datos del pedido.',
       showCancelButton: true,
       confirmButtonText: 'Sí, continuar',
       cancelButtonText: 'Cancelar'
     }).then(result => {
       if (result.isConfirmed) {
-        //  Aquí se conectará al backend (Spring Boot)
-        // Ejemplo:
-        // this.pedidoService.registrarPedido(this.carrito).subscribe(...)
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Compra realizada',
-          text: 'Tu pedido ha sido registrado con éxito.'
-        });
-
-        this.carritoService.vaciarCarrito();
-        this.cargarCarrito();
+        this.router.navigate(['/checkout/direccion']);
       }
     });
   }

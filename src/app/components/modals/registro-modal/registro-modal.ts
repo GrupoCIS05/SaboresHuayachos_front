@@ -38,7 +38,7 @@ export class RegistroModalComponent implements OnInit {
     this.cargarProvincias();
   }
 
-  /** Cargar todas las provincias al iniciar */
+
   cargarProvincias(): void {
     this.authService.getProvincias().subscribe({
       next: (data) => {
@@ -48,25 +48,25 @@ export class RegistroModalComponent implements OnInit {
     });
   }
 
-  /** Cargar zonas según la provincia seleccionada */
+
   cargarZonasPorProvincia(): void {
     const idProvincia = this.cliente.provinciaId;
     if (!idProvincia) {
       this.zonas = [];
-      this.sucursales = []; // Limpia también las sucursales
+      this.sucursales = []; 
       return;
     }
 
     this.authService.getZonasPorProvincia(idProvincia).subscribe({
       next: (data) => {
         this.zonas = data;
-        this.sucursales = []; // Resetea las sucursales al cambiar provincia
+        this.sucursales = []; 
       },
       error: (err) => console.error(' Error cargando zonas', err),
     });
   }
 
-  /** Cargar sucursales según la zona seleccionada */
+
   cargarSucursalesPorZona(): void {
     const idZona = this.cliente.zonaId;
     if (!idZona) {

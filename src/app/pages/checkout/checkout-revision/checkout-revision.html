@@ -1,0 +1,64 @@
+<section class="container py-5">
+  <a routerLink="/checkout/direccion" class="btn btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left me-1"></i> Volver a dirección
+  </a>
+
+  <h2 class="mb-4 text-success"><i class="bi bi-receipt-cutoff me-2"></i> Revisión del pedido</h2>
+
+  <div class="card p-4 shadow-sm mb-4">
+    <h5 class="mb-3">Datos del Cliente</h5>
+    <ul class="list-group mb-3">
+      <li class="list-group-item"><strong>Nombre:</strong> {{ usuario?.persona?.nombre }} {{ usuario?.persona?.apellido }}</li>
+      <li class="list-group-item"><strong>Correo:</strong> {{ usuario?.correo }}</li>
+      <li class="list-group-item"><strong>Teléfono:</strong> {{ usuario?.persona?.telefono }}</li>
+      <li class="list-group-item"><strong>Dirección:</strong> {{ usuario?.persona?.direccion }}</li>
+      <li class="list-group-item"><strong>Provincia:</strong> {{ direccionEntrega?.provinciaId }}</li>
+    </ul>
+
+    <h5 class="mb-3">Detalle de la Compra</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle text-center">
+        <thead class="table-success">
+          <tr>
+            <th>Imagen</th>
+            <th>Producto</th>
+            <th>Precio Unitario</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of carrito">
+            <td><img [src]="item.imagen" alt="Producto" width="80" class="rounded"></td>
+            <td>{{ item.nombre }}</td>
+            <td>
+              <ng-container *ngIf="item.descuento && item.descuento > 0; else sinDescuento">
+                <span class="text-muted text-decoration-line-through">S/ {{ item.precio | number:'1.2-2' }}</span><br>
+                <span class="text-danger">S/ {{ (item.precio * (1 - item.descuento / 100)) | number:'1.2-2' }}</span>
+                <span class="badge bg-success">{{ item.descuento }}% DCTO</span>
+              </ng-container>
+              <ng-template #sinDescuento>
+                S/ {{ item.precio | number:'1.2-2' }}
+              </ng-template>
+            </td>
+            <td>{{ item.cantidad }}</td>
+            <td>S/ {{ (item.cantidad * (item.precio * (1 - (item.descuento || 0) / 100))) | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="text-end mt-3">
+      <p><strong>Subtotal:</strong> S/ {{ subtotal | number:'1.2-2' }}</p>
+      <p><strong>IGV (18%):</strong> {{ igvAplica ? ('S/ ' + (igv | number:'1.2-2')) : 'Exonerado' }}</p>
+      <h5 class="text-success"><strong>Total:</strong> S/ {{ total | number:'1.2-2' }}</h5>
+    </div>
+
+    <div class="d-grid mt-4">
+      <button (click)="continuarAlPago()" class="btn btn-success">
+        <i class="bi bi-credit-card me-1"></i> Continuar al pago
+      </button>
+    </div>
+  </div>
+</section>
+

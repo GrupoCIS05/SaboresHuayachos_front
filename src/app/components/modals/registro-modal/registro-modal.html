@@ -8,8 +8,7 @@
       </div>
 
       <form (ngSubmit)="registrar()" class="p-4" #formRegistro="ngForm" novalidate>
-        <!-- DATOS PERSONALES -->
-        <!-- Nombre -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-person"></i> Nombre</label>
           <input type="text" name="nombre" [(ngModel)]="cliente.nombre" class="form-control"
@@ -20,7 +19,7 @@
           </div>
         </div>
 
-        <!-- Apellido -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-person"></i> Apellido</label>
           <input type="text" name="apellido" [(ngModel)]="cliente.apellido" class="form-control"
@@ -31,7 +30,7 @@
           </div>
         </div>
 
-        <!-- Tipo Documento -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-card-text"></i> Tipo de documento</label>
           <select name="tipoDocumento" [(ngModel)]="cliente.tipoDocumento" class="form-select" required
@@ -47,7 +46,7 @@
           </div>
         </div>
 
-        <!-- Número Documento -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-123"></i> N.º Documento</label>
           <input type="text" name="numeroDocumento" [(ngModel)]="cliente.numeroDocumento" class="form-control"
@@ -59,7 +58,7 @@
           </div>
         </div>
 
-        <!-- Correo -->
+ 
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-envelope"></i> Correo electrónico</label>
           <input type="email" name="correo" [(ngModel)]="cliente.correo" class="form-control"
@@ -70,7 +69,6 @@
           </div>
         </div>
 
-        <!-- Dirección -->
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-geo-alt"></i> Dirección</label>
           <input type="text" name="direccion" [(ngModel)]="cliente.direccion" class="form-control" required
@@ -81,7 +79,7 @@
           </div>
         </div>
 
-        <!-- Teléfono -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-phone"></i> Teléfono</label>
           <input type="text" name="telefono" [(ngModel)]="cliente.telefono" class="form-control"
@@ -92,8 +90,6 @@
           </div>
         </div>
 
-        <!-- UBICACIÓN -->
-        <!-- Provincia -->
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-geo-fill"></i> Provincia</label>
           <select name="provincia_id" class="form-select" [(ngModel)]="cliente.provinciaId"
@@ -107,7 +103,7 @@
             class="text-danger small mt-1">Seleccione una provincia.</div>
         </div>
 
-        <!-- Zona -->
+
         <div class="mb-3">
           <label class="form-label fw-semibold"><i class="bi bi-geo-alt-fill"></i> Zona de reparto</label>
           <select name="zona_id" class="form-select" [(ngModel)]="cliente.zonaId" (change)="cargarSucursalesPorZona()"
@@ -122,7 +118,6 @@
           </div>
         </div>
 
-        <!-- Sucursal -->
         <div class="mb-4">
           <label class="form-label fw-semibold"><i class="bi bi-building"></i> Sucursal</label>
           <select name="sucursal_id" class="form-select" [(ngModel)]="cliente.sucursalId"
@@ -137,7 +132,7 @@
           </div>
         </div>
 
-        <!-- Botón -->
+
         <div class="d-grid">
           <button type="submit" class="btn btn-success" [disabled]="formRegistro.invalid">
             Registrarme

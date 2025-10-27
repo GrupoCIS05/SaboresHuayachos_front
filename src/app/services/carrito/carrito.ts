@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-
+import { BehaviorSubject, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 export interface Producto {
   idProducto: number;
@@ -12,21 +12,29 @@ export interface Producto {
   categoriaId?: number;
 }
 
+export interface DireccionUsuarioDTO {
+  personaId: number;
+  direccion: string;
+  telefono: string;
+  provinciaId?: number;
+  sucursalId?: number;
+}
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CarritoService {
+  private apiBase = 'http://localhost:8080/api';
+
   private carrito: { producto: Producto; cantidad: number }[] = [];
-
-
   private carritoCantidadSubject = new BehaviorSubject<number>(0);
   carritoCantidad$ = this.carritoCantidadSubject.asObservable();
 
-  constructor() {
+  constructor(private http: HttpClient) {
     const data = localStorage.getItem('carrito');
     if (data) {
       this.carrito = JSON.parse(data);
-      this.actualizarCantidad(); 
+      this.actualizarCantidad();
     }
   }
 
@@ -45,7 +53,7 @@ export class CarritoService {
   }
 
   agregarProducto(producto: Producto): void {
-    const existente = this.carrito.find(p => p.producto.idProducto === producto.idProducto);
+    const existente = this.carrito.find((p) => p.producto.idProducto === producto.idProducto);
     if (existente) {
       existente.cantidad++;
     } else {
@@ -55,12 +63,12 @@ export class CarritoService {
   }
 
   eliminarProducto(id: number): void {
-    this.carrito = this.carrito.filter(p => p.producto.idProducto !== id);
+    this.carrito = this.carrito.filter((p) => p.producto.idProducto !== id);
     this.guardar();
   }
 
   cambiarCantidad(id: number, op: 'sumar' | 'restar'): void {
-    const item = this.carrito.find(p => p.producto.idProducto === id);
+    const item = this.carrito.find((p) => p.producto.idProducto === id);
     if (item) {
       if (op === 'sumar') item.cantidad++;
       else if (item.cantidad > 1) item.cantidad--;
@@ -84,5 +92,41 @@ export class CarritoService {
     return producto.descuento
       ? producto.precioUnitario * (1 - producto.descuento / 100)
       : producto.precioUnitario;
+  }
+
+  /** Obtener datos del usuario desde el backend */
+  obtenerUsuario(idUsuario: number): Observable<any> {
+    return this.http.get(`${this.apiBase}/usuarios/${idUsuario}`);
+  }
+
+  /** Actualizar dirección y teléfono del usuario cliente */
+  actualizarDireccionUsuario(data: DireccionUsuarioDTO): Observable<any> {
+    return this.http.put(`${this.apiBase}/usuarios/actualizar-direccion`, data);
+  }
+
+  /** Guardar temporalmente los datos de entrega  */
+  guardarDireccionEntrega(data: any): void {
+    localStorage.setItem('direccionEntrega', JSON.stringify(data));
+  }
+
+  /** Obtener dirección guardada */
+  obtenerDireccionEntrega(): any {
+    const data = localStorage.getItem('direccionEntrega');
+    return data ? JSON.parse(data) : null;
+  }
+
+  /** Limpiar datos de checkout (por ejemplo, al finalizar la compra) */
+  limpiarCheckout(): void {
+    localStorage.removeItem('direccionEntrega');
+  }
+
+  /** Enviar pedido completo al backend */
+  registrarPedido(data: any): Observable<any> {
+    return this.http.post(`${this.apiBase}/pedidos/registrar`, data);
+  }
+
+  /** Obtener resumen del pedido (checkout final) */
+  obtenerResumenPedido(idPedido: number): Observable<any> {
+    return this.http.get(`${this.apiBase}/pedidos/${idPedido}/resumen`);
   }
 }

@@ -1,0 +1,78 @@
+<section class="container py-5">
+  <h2 class="mb-4 text-success">
+    <i class="bi bi-geo-alt-fill me-2"></i> Dirección de entrega
+  </h2>
+
+  <div class="card p-4 shadow-sm">
+    <h5 class="mb-3">Información del cliente</h5>
+
+    <ul class="list-group mb-3" *ngIf="usuario">
+      <li class="list-group-item"><strong>Nombre:</strong> {{ usuario.persona?.nombre }} {{ usuario.persona?.apellido }}</li>
+      <li class="list-group-item"><strong>Correo:</strong> {{ usuario.correo }}</li>
+      <li class="list-group-item"><strong>Teléfono:</strong> {{ usuario.persona?.telefono }}</li>
+      <li class="list-group-item"><strong>Dirección actual:</strong> {{ usuario.persona?.direccion }}</li>
+    </ul>
+
+    <div class="mb-4">
+      <h6 class="text-muted">¿Deseas modificar tu dirección o teléfono?</h6>
+      <select class="form-select" [(ngModel)]="modificarDireccion" required>
+        <option value="0">No, usar mis datos actuales</option>
+        <option value="1">Sí, quiero registrar nuevos datos</option>
+      </select>
+    </div>
+
+    <div *ngIf="modificarDireccion === '1'">
+      <form #formDireccion="ngForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Nueva dirección</label>
+          <input type="text" [(ngModel)]="direccion.direccion" name="direccion" class="form-control"
+                 placeholder="Ej: Jr. Las Orquídeas 345" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Nuevo teléfono</label>
+          <input type="text" [(ngModel)]="direccion.telefono" name="telefono" class="form-control"
+                 placeholder="Ej: 987654321" pattern="^[0-9]{9,15}$" required />
+        </div>
+
+        <div class="row">
+          <!-- Provincia -->
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Provincia</label>
+            <select class="form-select" [(ngModel)]="direccion.provinciaId" name="provinciaId"
+                    (change)="cargarZonas()" required>
+              <option value="">Seleccione una provincia</option>
+              <option *ngFor="let p of provincias" [value]="p.idProvincia">{{ p.nombre }}</option>
+            </select>
+          </div>
+
+          <!-- Zona -->
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Zona</label>
+            <select class="form-select" [(ngModel)]="direccion.zonaId" name="zonaId"
+                    (change)="cargarSucursales()" [disabled]="!zonas.length" required>
+              <option value="">Seleccione una zona</option>
+              <option *ngFor="let z of zonas" [value]="z.idZonasReparto">{{ z.nombre }}</option>
+            </select>
+          </div>
+
+          <!-- Sucursal -->
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Sucursal</label>
+            <select class="form-select" [(ngModel)]="direccion.sucursalId" name="sucursalId"
+                    [disabled]="!sucursales.length" required>
+              <option value="">Seleccione una sucursal</option>
+              <option *ngFor="let s of sucursales" [value]="s.idSucursal">{{ s.direccion }}</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="d-grid mt-4">
+      <button class="btn btn-success" (click)="continuar()" [disabled]="modificarDireccion === '1' && !camposCompletos()">
+        <i class="bi bi-arrow-right-circle-fill me-1"></i> Continuar
+      </button>
+    </div>
+  </div>
+</section>

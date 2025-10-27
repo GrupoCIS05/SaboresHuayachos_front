@@ -8,8 +8,8 @@
             </div>
 
             <div class="modal-body">
-                <!-- MÉTODOS DE PAGO -->
-                <h6 class="text-secondary">🧾 Métodos de Pago</h6>
+           
+                <h6 class="text-secondary">Métodos de Pago</h6>
                 <div class="table-responsive mb-3">
                     <table class="table table-sm table-bordered align-middle text-center">
                         <thead class="table-light">
@@ -28,11 +28,11 @@
                                 <td>{{ p.fechaPago | date: 'short' }}</td>
                                 <td>
                                         <span class="badge" [ngClass]="{
-                                            'bg-success': p.estadoPago === 'Confirmado',
-                                            'bg-warning': p.estadoPago === 'Pendiente',
-                                            'bg-danger': p.estadoPago === 'Cancelado',
-                                            'bg-secondary': p.estadoPago === 'Rechazado'
-                                        }">
+                                        'bg-success': p.estadoPago === 'Confirmado',
+                                        'bg-warning': p.estadoPago === 'Pendiente',
+                                        'bg-danger': p.estadoPago === 'Cancelado',
+                                        'bg-secondary': p.estadoPago === 'Rechazado'
+                                    }">
                                         {{ p.estadoPago }}
                                     </span>
                                 </td>
@@ -55,8 +55,8 @@
                     </table>
                 </div>
 
-                <!-- CLIENTE -->
-                <h6 class="text-secondary">👤 Datos del Cliente</h6>
+  
+                <h6 class="text-secondary"> Datos del Cliente</h6>
                 <dl class="row">
                     <dt class="col-sm-4">Nombre:</dt>
                     <dd class="col-sm-8">{{ pedido?.cliente?.nombre }} {{ pedido?.cliente?.apellido }}</dd>
@@ -68,8 +68,8 @@
                     <dd class="col-sm-8">{{ pedido?.cliente?.correo }}</dd>
                 </dl>
 
-                <!-- COMPROBANTE -->
-                <h6 class="text-secondary mt-3">📄 Datos del Comprobante</h6>
+           
+                <h6 class="text-secondary mt-3"> Datos del Comprobante</h6>
                 <dl class="row">
                     <dt class="col-sm-4">Número:</dt>
                     <dd class="col-sm-8">{{ comprobante?.numeroComprobante || '---' }}</dd>
@@ -93,9 +93,9 @@
                     </dd>
                 </dl>
 
-                <!-- OBSERVACIÓN DE ANULACIÓN -->
+           
                 <div *ngIf="comprobante?.estado === 'Anulado' && comprobante?.observaciones" class="mt-3">
-                    <h6 class="text-danger">📝 Observaciones de Anulación</h6>
+                    <h6 class="text-danger">Observaciones de Anulación</h6>
                     <p class="fst-italic">{{ comprobante.observaciones }}</p>
                 </div>
             </div>
